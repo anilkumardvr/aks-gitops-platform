@@ -4,14 +4,11 @@
 
 A small reference platform: **Terraform** builds a locked-down AKS cluster, **Helm** packages the workload, and **Argo CD** deploys it from Git. Every push is tested in GitHub Actions, including a real Argo CD deployment to a throwaway Kubernetes cluster.
 
-```mermaid
-flowchart LR
-  A[Pull request] --> B[GitHub Actions<br/>checks]
-  B --> C[Merge to main]
-  C --> D[Argo CD]
-  D -->|automatic| E[Dev]
-  D -->|manual sync| F[Prod]
-```
+## How a change ships
+
+1. A pull request runs every check below.
+2. Merging to `main` makes Argo CD update **dev** automatically.
+3. **Prod** shows the same change as pending until someone syncs it.
 
 ## What CI proves
 
