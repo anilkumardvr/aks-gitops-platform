@@ -69,6 +69,26 @@ resource "azurerm_role_assignment" "cluster_network" {
   principal_id         = azurerm_user_assigned_identity.cluster.principal_id
 }
 
+# Nodes pull images with their own identity, so access exists before the cluster starts.
+resource "azurerm_user_assigned_identity" "kubelet" {
+  name                = "id-kubelet-${local.suffix}"
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+  tags                = local.tags
+}
+
+resource "azurerm_role_assignment" "assign_kubelet" {
+  scope                = azurerm_user_assigned_identity.kubelet.id
+  role_definition_name = "Managed Identity Operator"
+  principal_id         = azurerm_user_assigned_identity.cluster.principal_id
+}
+
+resource "azurerm_role_assignment" "acr_pull" {
+  scope                = azurerm_container_registry.this.id
+  role_definition_name = "AcrPull"
+  principal_id         = azurerm_user_assigned_identity.kubelet.principal_id
+}
+
 resource "azurerm_kubernetes_cluster" "this" {
   name                = "aks-${local.suffix}"
   location            = azurerm_resource_group.this.location
@@ -113,6 +133,12 @@ resource "azurerm_kubernetes_cluster" "this" {
     identity_ids = [azurerm_user_assigned_identity.cluster.id]
   }
 
+  kubelet_identity {
+    client_id                 = azurerm_user_assigned_identity.kubelet.client_id
+    object_id                 = azurerm_user_assigned_identity.kubelet.principal_id
+    user_assigned_identity_id = azurerm_user_assigned_identity.kubelet.id
+  }
+
   azure_active_directory_role_based_access_control {
     tenant_id              = var.tenant_id
     azure_rbac_enabled     = true
@@ -147,8 +173,13 @@ resource "azurerm_kubernetes_cluster" "this" {
     ignore_changes = [kubernetes_version]
   }
 
-  tags       = local.tags
-  depends_on = [azurerm_role_assignment.cluster_network]
+  tags = local.tags
+
+  depends_on = [
+    azurerm_role_assignment.cluster_network,
+    azurerm_role_assignment.assign_kubelet,
+    azurerm_role_assignment.acr_pull,
+  ]
 }
 
 resource "azurerm_kubernetes_cluster_node_pool" "apps" {
@@ -169,12 +200,6 @@ resource "azurerm_kubernetes_cluster_node_pool" "apps" {
   }
 
   tags = local.tags
-}
-
-resource "azurerm_role_assignment" "acr_pull" {
-  scope                = azurerm_container_registry.this.id
-  role_definition_name = "AcrPull"
-  principal_id         = azurerm_kubernetes_cluster.this.kubelet_identity[0].object_id
 }
 
 # --- Workload identity and secrets -----------------------------------------
