@@ -1,0 +1,23 @@
+# Prod shows as OutOfSync after a merge and waits for someone to press Sync.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: web-prod
+  namespace: argocd
+spec:
+  project: web
+  source:
+    repoURL: https://github.com/anilkumardvr/aks-gitops-platform
+    targetRevision: main
+    path: charts/web
+    helm:
+      releaseName: web
+      valueFiles:
+        - values.yaml
+        - values-prod.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: web-prod
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,24 @@
+image:
+  repository: ghcr.io/stefanprodan/podinfo
+  tag: "" # defaults to the chart's appVersion
+
+replicas:
+  min: 2
+  max: 4
+  targetCPUPercent: 70
+
+serviceAccount:
+  # Client ID of the managed identity (terraform output web_identity_client_id).
+  # Leave empty to run without Azure access.
+  clientId: ""
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
+
+# Pods in these namespaces may call the service. Everything else is blocked.
+allowedNamespaces:
+  - ingress

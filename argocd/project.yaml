@@ -1,0 +1,15 @@
+# Limits what these applications can deploy, and where.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: web
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/anilkumardvr/aks-gitops-platform
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: web-*
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace

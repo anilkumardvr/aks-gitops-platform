@@ -1,0 +1,4 @@
+replicas:
+  min: 1
+  max: 2
+  targetCPUPercent: 80

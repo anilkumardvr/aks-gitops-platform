@@ -1,0 +1,15 @@
+# Change the tag here in a pull request to promote a release to prod.
+image:
+  tag: "6.7.1"
+
+replicas:
+  min: 3
+  max: 10
+  targetCPUPercent: 60
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
