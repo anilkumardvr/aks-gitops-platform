@@ -1,0 +1,21 @@
+directory: [terraform, .github]
+framework: [terraform, github_actions]
+compact: true
+quiet: true
+
+# Every skip has a reason. Anything not listed here fails the build.
+skip-check:
+  - CKV_AZURE_6 # False positive: IP ranges come from a variable that rejects empty lists and 0.0.0.0/0
+  - CKV_AZURE_115 # Public API server limited by IP range; a private cluster needs a VPN or jump host
+  - CKV_AZURE_117 # Platform-managed disk keys are enough here
+  - CKV_AZURE_227 # Host encryption must first be enabled on the subscription
+  - CKV_AZURE_139 # Private registry endpoints need the Premium SKU
+  - CKV_AZURE_164 # Premium SKU
+  - CKV_AZURE_165 # Premium SKU
+  - CKV_AZURE_166 # Premium SKU
+  - CKV_AZURE_167 # Premium SKU
+  - CKV_AZURE_233 # Premium SKU
+  - CKV_AZURE_237 # Premium SKU
+  - CKV_AZURE_189 # Key Vault denies by default and allows only the node subnet and listed IPs
+  - CKV2_AZURE_32 # Same as above, using a service endpoint instead of a private one
+  - CKV2_AZURE_31 # AKS manages the security group on its node network interfaces
